@@ -1,0 +1,1713 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <title>YKS Kamp & Video Takip</title>
+  <style>
+    :root {
+      --bg: #0c1021;
+      --surface: #131932;
+      --surface-2: #192142;
+      --surface-3: #202a52;
+      --text: #eef2ff;
+      --muted: #9aa6cc;
+      --border: rgba(148, 163, 255, 0.16);
+      --accent: #7c5cff;
+      --accent-2: #ff7a2f;
+      --accent-soft: rgba(124, 92, 255, 0.16);
+      --success: #22c55e;
+      --success-soft: rgba(34, 197, 94, 0.14);
+      --warn: #f59e0b;
+      --warn-soft: rgba(245, 158, 11, 0.15);
+      --danger: #ef4444;
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+      --radius: 14px;
+    }
+
+    html[data-theme="light"] {
+      --bg: #f4f6fc;
+      --surface: #ffffff;
+      --surface-2: #eef2fb;
+      --surface-3: #e3e9f8;
+      --text: #111827;
+      --muted: #5b6682;
+      --border: rgba(30, 41, 82, 0.12);
+      --accent: #5b45e0;
+      --accent-2: #ea580c;
+      --accent-soft: rgba(91, 69, 224, 0.11);
+      --success: #16a34a;
+      --success-soft: rgba(22, 163, 74, 0.12);
+      --warn: #d97706;
+      --warn-soft: rgba(217, 119, 6, 0.12);
+      --danger: #dc2626;
+      --shadow: 0 8px 24px rgba(17, 24, 39, 0.08);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      transition: 0.16s ease;
+    }
+
+    button:hover {
+      background: var(--surface-3);
+      border-color: var(--accent);
+    }
+
+    button.primary {
+      background: linear-gradient(135deg, var(--accent), #5b45e0);
+      border-color: transparent;
+      color: #fff;
+    }
+
+    button.primary:hover {
+      filter: brightness(1.08);
+    }
+
+    button.accent-orange {
+      background: linear-gradient(135deg, var(--accent-2), #e05a14);
+      border-color: transparent;
+      color: #fff;
+    }
+
+    button.success-btn {
+      background: var(--success-soft);
+      border-color: rgba(34, 197, 94, 0.35);
+      color: var(--success);
+    }
+
+    button.danger-btn {
+      background: rgba(239, 68, 68, 0.12);
+      border-color: rgba(239, 68, 68, 0.35);
+      color: var(--danger);
+    }
+
+    button.small {
+      padding: 5px 9px;
+      font-size: 12px;
+      border-radius: 8px;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 13.5px;
+      outline: none;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      backdrop-filter: blur(10px);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-badge {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      color: #fff;
+      font-size: 15px;
+    }
+
+    .brand h1 {
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+    }
+
+    .brand span {
+      font-size: 11.5px;
+      color: var(--muted);
+      display: block;
+    }
+
+    .top-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .sync-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--muted);
+    }
+
+    .dot.ok { background: var(--success); }
+    .dot.sync { background: var(--warn); }
+
+    .container {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .protocol-banner {
+      background: var(--warn-soft);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      color: var(--text);
+      border-radius: var(--radius);
+      padding: 12px 16px;
+      font-size: 12.5px;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .protocol-banner.show {
+      display: flex;
+    }
+
+    .overview-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .overview-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .stats-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .stat-chip {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 6px 12px;
+      font-size: 12.5px;
+    }
+
+    .stat-chip strong {
+      color: var(--accent-2);
+      font-size: 14px;
+    }
+
+    .progress-track {
+      height: 10px;
+      background: var(--surface-2);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+
+    .selector-grid {
+      display: grid;
+      grid-template-columns: 160px 1fr 1fr auto;
+      gap: 10px;
+      align-items: end;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+    }
+
+    @media (max-width: 860px) {
+      .selector-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    @media (max-width: 540px) {
+      .selector-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .field label {
+      display: block;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 5px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .lesson-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      font-size: 13px;
+    }
+
+    .stage-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+
+    .player-wrapper {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      max-height: 540px;
+      background: #070913;
+    }
+
+    #yt-player, #yt-player iframe {
+      width: 100%;
+      height: 100%;
+      display: block;
+      border: 0;
+    }
+
+    .player-empty {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+      gap: 10px;
+      color: var(--muted);
+      background: #070913;
+    }
+
+    .player-controls-bar {
+      padding: 12px 16px;
+      background: var(--surface-2);
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .now-playing-title {
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .now-playing-meta {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .control-btns {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .tabs-header {
+      display: flex;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+      padding: 0 12px;
+      gap: 4px;
+      overflow-x: auto;
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: none;
+      border-bottom: 3px solid transparent;
+      border-radius: 0;
+      padding: 13px 16px;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .tab-btn:hover {
+      background: transparent;
+      color: var(--text);
+    }
+
+    .tab-btn.active {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+    }
+
+    .tab-panel {
+      padding: 16px;
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    .add-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .add-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .add-row input {
+      flex: 1 1 280px;
+    }
+
+    .video-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .video-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 14px;
+      border-radius: 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      transition: 0.15s ease;
+    }
+
+    .video-item:hover {
+      border-color: var(--accent);
+    }
+
+    .video-item.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+    }
+
+    .video-item.done .video-title {
+      text-decoration: line-through;
+      opacity: 0.78;
+    }
+
+    .video-main {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex: 1;
+      min-width: 0;
+      cursor: pointer;
+    }
+
+    .video-index {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: var(--surface-3);
+      display: grid;
+      place-items: center;
+      font-size: 12px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .video-item.done .video-index {
+      background: var(--success-soft);
+      color: var(--success);
+    }
+
+    .video-title {
+      font-size: 14px;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .video-sub {
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .badge.done {
+      background: var(--success-soft);
+      color: var(--success);
+    }
+
+    .badge.todo {
+      background: var(--surface-3);
+      color: var(--muted);
+    }
+
+    .video-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+      flex-wrap: wrap;
+    }
+
+    .note-box {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .note-box textarea {
+      min-height: 150px;
+      resize: vertical;
+    }
+
+    .saved-notes-list {
+      margin-top: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .note-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+    }
+
+    .note-card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+
+    .note-card-body {
+      font-size: 13.5px;
+      white-space: pre-wrap;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 8, 20, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 60;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 520px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .modal-head h2 {
+      font-size: 16px;
+      font-weight: 800;
+    }
+
+    .help-text {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: var(--surface-3);
+      border: 1px solid var(--accent);
+      color: var(--text);
+      padding: 10px 15px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: var(--shadow);
+      z-index: 80;
+      opacity: 0;
+      transform: translateY(8px);
+      transition: 0.2s ease;
+      pointer-events: none;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-badge">YKS</div>
+      <div>
+        <h1>YKS Kamp & Video Takip</h1>
+        <span>TYT + AYT Sayısal • Otomatik Tamamlandı & Bulut Senkron</span>
+      </div>
+    </div>
+
+    <div class="top-actions">
+      <div class="sync-pill" id="syncStatusPill">
+        <span class="dot" id="syncDot"></span>
+        <span id="syncStatusText">Yerel Mod</span>
+      </div>
+      <button class="small" onclick="openSettingsModal()">API & Bulut</button>
+      <button class="small" onclick="exportData()">Dışa Aktar</button>
+      <button class="small" onclick="document.getElementById('importFile').click()">İçe Aktar</button>
+      <input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(event)" />
+      <button class="small" id="themeToggleBtn" onclick="toggleTheme()">Gündüz Modu</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="protocol-banner" id="fileProtocolBanner">
+      <div>
+        <strong>Yerel Dosya (file://) Uyarısı:</strong> Dosya doğrudan cihazdan açıldığı için YouTube oynatıcısında <strong>Hata 153</strong> çıkabilir. En sorunsuz oynatma ve cihazlar arası eşitleme için bu dosyayı GitHub Pages / Cloudflare Pages / Netlify gibi bir <code>https://</code> adresine yükleyebilir veya oynatılmayan videolarda <strong>YouTube'da Aç</strong> ile izleyip ilerlemeni buradan işaretlemeye devam edebilirsin.
+      </div>
+      <button class="small" onclick="document.getElementById('fileProtocolBanner').classList.remove('show')">Anladım</button>
+    </div>
+
+    <section class="overview-card">
+      <div class="overview-top">
+        <div>
+          <strong>Genel YKS Kamp İlerlemesi</strong>
+          <div class="help-text" id="overallSummaryText">0 / 0 video tamamlandı</div>
+        </div>
+        <div class="stats-row">
+          <div class="stat-chip">Tamamlanan: <strong id="statDone">0</strong></div>
+          <div class="stat-chip">Yıldızlı: <strong id="statStarred">0</strong></div>
+          <div class="stat-chip">Genel Oran: <strong id="statPercent">%0</strong></div>
+        </div>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="overallProgressBar"></div>
+      </div>
+    </section>
+
+    <section class="selector-grid">
+      <div class="field">
+        <label>Alan</label>
+        <select id="trackSelect" onchange="onTrackChange()">
+          <option value="TYT">TYT Tüm Dersler</option>
+          <option value="AYT_SAYISAL">AYT Sayısal</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>Ders</label>
+        <select id="subjectSelect" onchange="onSubjectChange()"></select>
+      </div>
+
+      <div class="field">
+        <label>Kamp / Oynatma Listesi</label>
+        <select id="campaignSelect" onchange="onCampaignChange()"></select>
+      </div>
+
+      <div class="field">
+        <label>&nbsp;</label>
+        <button class="primary" onclick="openNewCampaignModal()">+ Yeni Kamp</button>
+      </div>
+    </section>
+
+    <div class="lesson-bar">
+      <span id="lessonProgressLabel">Ders İlerlemesi: %0</span>
+      <div style="flex:1; max-width:280px;" class="progress-track">
+        <div class="progress-fill" id="lessonProgressBar"></div>
+      </div>
+      <button class="small danger-btn" onclick="deleteCurrentCampaign()">Kampı Sil</button>
+    </div>
+
+    <section class="stage-card">
+      <div class="player-wrapper">
+        <div id="yt-player"></div>
+        <div class="player-empty" id="playerEmptyState">
+          <div style="font-size:16px;font-weight:700;color:var(--text)">Henüz seçili bir video yok</div>
+          <div style="max-width:420px;font-size:13px;">
+            Aşağıdaki <strong>Müfredat</strong> sekmesinden YouTube oynatma listesi veya video linki ekleyip listeden bir videoya tıkla.
+          </div>
+        </div>
+      </div>
+
+      <div class="player-controls-bar">
+        <div>
+          <div class="now-playing-title" id="activeVideoTitle">Video Seçilmedi</div>
+          <div class="now-playing-meta" id="activeVideoMeta">Video bittiğinde otomatik "Tamamlandı" işaretlenir</div>
+        </div>
+        <div class="control-btns">
+          <button class="small" id="btnWatchYoutube" onclick="openActiveOnYouTube()" disabled>YouTube'da Aç</button>
+          <button class="small" id="btnStarActive" onclick="toggleStarActive()">★ Yıldızla</button>
+          <button class="small success-btn" id="btnCompleteActive" onclick="toggleCompleteActive()">✓ Tamamlandı Yap</button>
+          <button class="small primary" onclick="playNextVideo()">Sonraki Video →</button>
+        </div>
+      </div>
+
+      <div class="tabs-header">
+        <button class="tab-btn active" data-tab="curriculum" onclick="switchTab('curriculum')">Müfredat</button>
+        <button class="tab-btn" data-tab="notes" onclick="switchTab('notes')">Ders Notlarım</button>
+        <button class="tab-btn" data-tab="starred" onclick="switchTab('starred')">Yıldızlılar</button>
+      </div>
+
+      <div class="tab-panel active" id="tab-curriculum">
+        <div class="add-box">
+          <div style="font-size:13px;font-weight:700;">YouTube Oynatma Listesi veya Video Linki Ekle</div>
+          <div class="add-row">
+            <input type="text" id="ytUrlInput" placeholder="Playlist URL, video URL veya video ID yapıştır..." />
+            <button class="accent-orange" onclick="addFromYouTubeInput()">Listeyi / Videoyu Çek</button>
+          </div>
+          <div class="help-text">
+            Oynatma listesini başlık ve sırayla otomatik çekmek için sağ üstteki <strong>API & Bulut</strong> kısmına ücretsiz YouTube Data API v3 anahtarı gir. API anahtarı olmadan da tekil video linki veya ID ekleyebilirsin.
+          </div>
+        </div>
+
+        <div class="video-list" id="videoListContainer"></div>
+      </div>
+
+      <div class="tab-panel" id="tab-notes">
+        <div class="note-box">
+          <div style="font-size:13px;font-weight:700;" id="noteTargetLabel">Seçili Video İçin Not Al</div>
+          <textarea id="activeVideoNoteInput" placeholder="Bu videodaki kritik formülleri, soru tiplerini veya dikkat etmen gereken noktaları yaz..."></textarea>
+          <div style="display:flex;justify-content:flex-end;gap:8px;">
+            <button class="primary" onclick="saveActiveVideoNote()">Notu Kaydet</button>
+          </div>
+        </div>
+
+        <div class="saved-notes-list" id="allNotesList"></div>
+      </div>
+
+      <div class="tab-panel" id="tab-starred">
+        <div class="video-list" id="starredListContainer"></div>
+      </div>
+    </section>
+  </main>
+
+  <div class="modal-backdrop" id="campaignModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h2>Yeni Kamp / Oynatma Listesi Oluştur</h2>
+        <button class="small" onclick="closeModal('campaignModal')">✕</button>
+      </div>
+      <div class="field">
+        <label>Kamp Adı</label>
+        <input type="text" id="newCampaignName" placeholder="Örn: 3D TYT Matematik VDK veya Eyüp B. Parabol Kampı" />
+      </div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;">
+        <button onclick="closeModal('campaignModal')">İptal</button>
+        <button class="primary" onclick="createCampaign()">Oluştur</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="settingsModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h2>YouTube API & Firebase Senkronizasyon</h2>
+        <button class="small" onclick="closeModal('settingsModal')">✕</button>
+      </div>
+      <div class="field">
+        <label>YouTube Data API v3 Anahtarı</label>
+        <input type="text" id="ytApiKeyInput" placeholder="AIzaSy..." />
+        <div class="help-text">Oynatma listesindeki tüm videoları sırayla ve başlıklarıyla çekmek için kullanılır.</div>
+      </div>
+      <hr style="border:none;border-top:1px solid var(--border)" />
+      <div class="field">
+        <label>Firebase Realtime Database URL</label>
+        <input type="text" id="fbUrlInput" placeholder="https://senin-proje-default-rtdb.firebaseio.com" />
+      </div>
+      <div class="field">
+        <label>Kişisel Senkron Kodu</label>
+        <input type="text" id="fbCodeInput" placeholder="Örn: metin-yks27-ozelkod" />
+        <div class="help-text">Tablet ve telefonda aynı kodu girerek kamp ilerlemeni ve notlarını eşitleyebilirsin.</div>
+      </div>
+      <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+        <button class="small" onclick="pullFromFirebase()">Buluttan Şimdi Çek</button>
+        <div style="display:flex;gap:8px;">
+          <button onclick="closeModal('settingsModal')">Kapat</button>
+          <button class="primary" onclick="saveSettingsAndSync()">Kaydet ve Eşitle</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const SUBJECTS = {
+      TYT: [
+        "Türkçe", "Matematik", "Geometri", "Fizik", "Kimya",
+        "Biyoloji", "Tarih", "Coğrafya", "Felsefe", "Din Kültürü"
+      ],
+      AYT_SAYISAL: [
+        "Matematik", "Geometri", "Fizik", "Kimya", "Biyoloji"
+      ]
+    };
+
+    const STORAGE_KEY = "yks_allstar_kamp_v1";
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function createDefaultState() {
+      const campaigns = {};
+      for (const track of Object.keys(SUBJECTS)) {
+        campaigns[track] = {};
+        for (const subj of SUBJECTS[track]) {
+          campaigns[track][subj] = [
+            {
+              id: `camp-${track}-${subj}-1`.toLowerCase().replace(/[^a-z0-9-]/g, ""),
+              name: `${subj} Genel Kamp`,
+              videos: []
+            }
+          ];
+        }
+      }
+
+      return {
+        theme: "dark",
+        track: "TYT",
+        subject: "Matematik",
+        activeCampaignId: null,
+        activeVideoId: null,
+        ytApiKey: "",
+        firebaseUrl: "",
+        syncCode: "",
+        campaigns
+      };
+    }
+
+    let state = loadState();
+    let ytPlayer = null;
+    let ytApiReady = false;
+    let progressSaveTimer = null;
+
+    function loadState() {
+      const def = createDefaultState();
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return def;
+        const parsed = JSON.parse(raw);
+        const merged = { ...def, ...parsed, campaigns: parsed.campaigns || {} };
+        for (const track of Object.keys(SUBJECTS)) {
+          merged.campaigns[track] = merged.campaigns[track] || {};
+          for (const subj of SUBJECTS[track]) {
+            if (!Array.isArray(merged.campaigns[track][subj]) || merged.campaigns[track][subj].length === 0) {
+              merged.campaigns[track][subj] = [{
+                id: `camp-${track}-${subj}-1`.toLowerCase().replace(/[^a-z0-9-]/g, ""),
+                name: `${subj} Genel Kamp`,
+                videos: []
+              }];
+            }
+          }
+        }
+        return merged;
+      } catch {
+        return def;
+      }
+    }
+
+    function saveState(pushCloud = true) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      renderAll();
+      if (pushCloud) {
+        pushToFirebase();
+      }
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.remove("show"), 2600);
+    }
+
+    function applyTheme() {
+      document.documentElement.setAttribute("data-theme", state.theme);
+      document.getElementById("themeToggleBtn").textContent =
+        state.theme === "dark" ? "Gündüz Modu" : "Gece Modu";
+    }
+
+    function toggleTheme() {
+      state.theme = state.theme === "dark" ? "light" : "dark";
+      applyTheme();
+      saveState(false);
+    }
+
+    function populateSelectors() {
+      const trackEl = document.getElementById("trackSelect");
+      const subjEl = document.getElementById("subjectSelect");
+      const campEl = document.getElementById("campaignSelect");
+
+      trackEl.value = state.track;
+      const list = SUBJECTS[state.track] || SUBJECTS.TYT;
+      if (!list.includes(state.subject)) state.subject = list[0];
+
+      subjEl.innerHTML = list.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join("");
+      subjEl.value = state.subject;
+
+      const camps = state.campaigns[state.track][state.subject] || [];
+      if (!camps.some(c => c.id === state.activeCampaignId)) {
+        state.activeCampaignId = camps[0]?.id || null;
+      }
+
+      campEl.innerHTML = camps.map(c => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.name)}</option>`).join("");
+      campEl.value = state.activeCampaignId || "";
+    }
+
+    function getCurrentCampaign() {
+      const camps = state.campaigns[state.track]?.[state.subject] || [];
+      return camps.find(c => c.id === state.activeCampaignId) || camps[0] || null;
+    }
+
+    function getActiveVideo() {
+      const camp = getCurrentCampaign();
+      if (!camp) return null;
+      return camp.videos.find(v => v.id === state.activeVideoId) || null;
+    }
+
+    function onTrackChange() {
+      state.track = document.getElementById("trackSelect").value;
+      state.subject = SUBJECTS[state.track][0];
+      state.activeCampaignId = state.campaigns[state.track][state.subject][0]?.id || null;
+      state.activeVideoId = null;
+      saveState(false);
+    }
+
+    function onSubjectChange() {
+      state.subject = document.getElementById("subjectSelect").value;
+      state.activeCampaignId = state.campaigns[state.track][state.subject][0]?.id || null;
+      state.activeVideoId = null;
+      saveState(false);
+    }
+
+    function onCampaignChange() {
+      state.activeCampaignId = document.getElementById("campaignSelect").value;
+      state.activeVideoId = null;
+      saveState(false);
+    }
+
+    function openNewCampaignModal() {
+      document.getElementById("newCampaignName").value = "";
+      document.getElementById("campaignModal").classList.add("open");
+      document.getElementById("newCampaignName").focus();
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove("open");
+    }
+
+    function createCampaign() {
+      const name = document.getElementById("newCampaignName").value.trim();
+      if (!name) return showToast("Lütfen bir kamp adı gir.");
+      const camp = {
+        id: "camp-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6),
+        name,
+        videos: []
+      };
+      state.campaigns[state.track][state.subject].push(camp);
+      state.activeCampaignId = camp.id;
+      state.activeVideoId = null;
+      closeModal("campaignModal");
+      saveState(true);
+      showToast("Yeni kamp eklendi.");
+    }
+
+    function deleteCurrentCampaign() {
+      const camps = state.campaigns[state.track][state.subject];
+      const current = getCurrentCampaign();
+      if (!current) return;
+      if (camps.length === 1 && current.videos.length === 0) {
+        return showToast("Zaten boş tek kamp duruyor.");
+      }
+      if (!confirm(`"${current.name}" kampını silmek istediğine emin misin?`)) return;
+
+      const filtered = camps.filter(c => c.id !== current.id);
+      if (filtered.length === 0) {
+        filtered.push({
+          id: "camp-" + Date.now(),
+          name: `${state.subject} Genel Kamp`,
+          videos: []
+        });
+      }
+      state.campaigns[state.track][state.subject] = filtered;
+      state.activeCampaignId = filtered[0].id;
+      state.activeVideoId = null;
+      saveState(true);
+      showToast("Kamp silindi.");
+    }
+
+    function parseYouTubeInput(raw) {
+      const str = raw.trim();
+      if (!str) return { type: null };
+
+      let playlistId = null;
+      let videoId = null;
+
+      try {
+        const url = new URL(str);
+        playlistId = url.searchParams.get("list");
+        if (url.hostname.includes("youtu.be")) {
+          videoId = url.pathname.replace("/", "").split("/")[0] || null;
+        } else {
+          videoId = url.searchParams.get("v");
+          if (!videoId && url.pathname.includes("/embed/")) {
+            videoId = url.pathname.split("/embed/")[1]?.split("/")[0] || null;
+          }
+          if (!videoId && url.pathname.includes("/shorts/")) {
+            videoId = url.pathname.split("/shorts/")[1]?.split("/")[0] || null;
+          }
+        }
+      } catch {
+        if (/^[a-zA-Z0-9_-]{11}$/.test(str)) {
+          videoId = str;
+        } else if (/^(PL|OL|UU|FL|RD)[a-zA-Z0-9_-]+$/.test(str)) {
+          playlistId = str;
+        }
+      }
+
+      if (playlistId && !videoId) return { type: "playlist", playlistId };
+      if (playlistId && videoId) return { type: "playlist", playlistId, videoId };
+      if (videoId) return { type: "video", videoId };
+      return { type: null };
+    }
+
+    async function addFromYouTubeInput() {
+      const input = document.getElementById("ytUrlInput");
+      const parsed = parseYouTubeInput(input.value);
+      const camp = getCurrentCampaign();
+      if (!camp) return;
+
+      if (!parsed.type) {
+        return showToast("Geçerli bir YouTube oynatma listesi veya video linki gir.");
+      }
+
+      if (parsed.type === "playlist") {
+        if (!state.ytApiKey) {
+          return showToast("Oynatma listesini çekmek için API & Bulut kısmına YouTube API anahtarı gir.");
+        }
+        await fetchPlaylistItems(parsed.playlistId, camp);
+        input.value = "";
+        return;
+      }
+
+      if (parsed.type === "video") {
+        let title = `Video (${parsed.videoId})`;
+        if (state.ytApiKey) {
+          try {
+            const res = await fetch(
+              `https://www.googleapis.com/youtube/v3/videos?part=snippet&id=${encodeURIComponent(parsed.videoId)}&key=${encodeURIComponent(state.ytApiKey)}`
+            );
+            const data = await res.json();
+            if (data.items && data.items[0]?.snippet?.title) {
+              title = data.items[0].snippet.title;
+            }
+          } catch {}
+        }
+
+        camp.videos.push({
+          id: "vid-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6),
+          ytId: parsed.videoId,
+          title,
+          completed: false,
+          starred: false,
+          note: "",
+          lastSec: 0
+        });
+
+        if (!state.activeVideoId) {
+          state.activeVideoId = camp.videos[camp.videos.length - 1].id;
+        }
+        input.value = "";
+        saveState(true);
+        showToast("Video kampa eklendi.");
+      }
+    }
+
+    async function fetchPlaylistItems(playlistId, camp) {
+      let pageToken = "";
+      let addedCount = 0;
+
+      try {
+        showToast("Oynatma listesi çekiliyor...");
+        do {
+          const url = new URL("https://www.googleapis.com/youtube/v3/playlistItems");
+          url.searchParams.set("part", "snippet,contentDetails");
+          url.searchParams.set("maxResults", "50");
+          url.searchParams.set("playlistId", playlistId);
+          url.searchParams.set("key", state.ytApiKey);
+          if (pageToken) url.searchParams.set("pageToken", pageToken);
+
+          const res = await fetch(url.toString());
+          const data = await res.json();
+
+          if (!res.ok || data.error) {
+            throw new Error(data.error?.message || "YouTube API isteği başarısız.");
+          }
+
+          for (const item of data.items || []) {
+            const vid = item.contentDetails?.videoId || item.snippet?.resourceId?.videoId;
+            const title = item.snippet?.title;
+            if (!vid || title === "Private video" || title === "Deleted video") continue;
+
+            const alreadyExists = camp.videos.some(v => v.ytId === vid);
+            if (!alreadyExists) {
+              camp.videos.push({
+                id: "vid-" + Date.now() + "-" + Math.random().toString(36).slice(2, 7),
+                ytId: vid,
+                title: title || `Video (${vid})`,
+                completed: false,
+                starred: false,
+                note: "",
+                lastSec: 0
+              });
+              addedCount++;
+            }
+          }
+
+          pageToken = data.nextPageToken || "";
+        } while (pageToken);
+
+        if (!state.activeVideoId && camp.videos.length > 0) {
+          state.activeVideoId = camp.videos[0].id;
+        }
+        saveState(true);
+        showToast(`${addedCount} yeni video eklendi.`);
+      } catch (err) {
+        showToast("Liste çekilemedi: " + (err.message || "Bilinmeyen hata"));
+      }
+    }
+
+    function selectVideo(videoId, autoPlay = true) {
+      const camp = getCurrentCampaign();
+      if (!camp) return;
+      const vid = camp.videos.find(v => v.id === videoId);
+      if (!vid) return;
+
+      state.activeVideoId = vid.id;
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      renderPlayerArea(vid, autoPlay);
+      renderLists();
+      renderNoteEditor(vid);
+    }
+
+    function openActiveOnYouTube() {
+      const vid = getActiveVideo();
+      if (!vid) return;
+      window.open(`https://www.youtube.com/watch?v=${encodeURIComponent(vid.ytId)}`, "_blank", "noopener,noreferrer");
+    }
+
+    function renderPlayerArea(vid, autoPlay = false) {
+      const emptyEl = document.getElementById("playerEmptyState");
+      const titleEl = document.getElementById("activeVideoTitle");
+      const metaEl = document.getElementById("activeVideoMeta");
+      const btnStar = document.getElementById("btnStarActive");
+      const btnDone = document.getElementById("btnCompleteActive");
+      const btnYt = document.getElementById("btnWatchYoutube");
+
+      if (!vid) {
+        emptyEl.style.display = "flex";
+        titleEl.textContent = "Video Seçilmedi";
+        metaEl.textContent = 'Video bittiğinde otomatik "Tamamlandı" işaretlenir';
+        btnYt.disabled = true;
+        return;
+      }
+
+      emptyEl.style.display = "none";
+      titleEl.textContent = vid.title;
+      metaEl.textContent = `${state.track} • ${state.subject} • ${vid.completed ? "Tamamlandı" : "İzleniyor"}`;
+      btnYt.disabled = false;
+
+      btnStar.textContent = vid.starred ? "★ Yıldızlı" : "☆ Yıldızla";
+      btnDone.textContent = vid.completed ? "✓ Tamamlandı" : "✓ Tamamlandı Yap";
+
+      loadYouTubeVideo(vid.ytId, vid.lastSec || 0, autoPlay);
+    }
+
+    function loadYouTubeVideo(ytId, startSec = 0, autoPlay = false) {
+      if (!ytApiReady || !window.YT || !window.YT.Player) {
+        return;
+      }
+
+      const originVal =
+        window.location.origin && window.location.origin !== "null"
+          ? window.location.origin
+          : undefined;
+
+      const playerVars = {
+        rel: 0,
+        modestbranding: 1,
+        playsinline: 1,
+        start: Math.floor(startSec || 0)
+      };
+      if (originVal) {
+        playerVars.origin = originVal;
+      }
+
+      if (!ytPlayer) {
+        ytPlayer = new YT.Player("yt-player", {
+          videoId: ytId,
+          playerVars,
+          events: {
+            onReady: (e) => {
+              const iframe = e.target.getIframe && e.target.getIframe();
+              if (iframe) {
+                iframe.setAttribute("referrerpolicy", "strict-origin-when-cross-origin");
+                iframe.setAttribute(
+                  "allow",
+                  "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                );
+              }
+              if (autoPlay) {
+                e.target.playVideo();
+              }
+            },
+            onStateChange: onPlayerStateChange
+          }
+        });
+      } else if (typeof ytPlayer.loadVideoById === "function") {
+        if (autoPlay) {
+          ytPlayer.loadVideoById({ videoId: ytId, startSeconds: Math.floor(startSec || 0) });
+        } else {
+          ytPlayer.cueVideoById({ videoId: ytId, startSeconds: Math.floor(startSec || 0) });
+        }
+      }
+    }
+
+    function onPlayerStateChange(event) {
+      clearInterval(progressSaveTimer);
+      if (!window.YT) return;
+
+      if (event.data === YT.PlayerState.PLAYING) {
+        progressSaveTimer = setInterval(() => {
+          const vid = getActiveVideo();
+          if (vid && ytPlayer && typeof ytPlayer.getCurrentTime === "function") {
+            vid.lastSec = Math.floor(ytPlayer.getCurrentTime() || 0);
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          }
+        }, 5000);
+      }
+
+      if (event.data === YT.PlayerState.ENDED) {
+        const vid = getActiveVideo();
+        if (vid && !vid.completed) {
+          vid.completed = true;
+          saveState(true);
+          showToast("Video tamamlandı olarak işaretlendi.");
+        }
+        playNextVideo();
+      }
+    }
+
+    function toggleCompleteActive() {
+      const vid = getActiveVideo();
+      if (!vid) return showToast("Önce bir video seç.");
+      vid.completed = !vid.completed;
+      saveState(true);
+      showToast(vid.completed ? "Tamamlandı işaretlendi." : "Tamamlanmadı olarak güncellendi.");
+    }
+
+    function toggleStarActive() {
+      const vid = getActiveVideo();
+      if (!vid) return showToast("Önce bir video seç.");
+      vid.starred = !vid.starred;
+      saveState(true);
+      showToast(vid.starred ? "Yıldızlılara eklendi." : "Yıldız kaldırıldı.");
+    }
+
+    function toggleVideoCompleteById(videoId) {
+      const camp = getCurrentCampaign();
+      const vid = camp?.videos.find(v => v.id === videoId);
+      if (!vid) return;
+      vid.completed = !vid.completed;
+      saveState(true);
+    }
+
+    function toggleVideoStarById(videoId) {
+      const camp = getCurrentCampaign();
+      const vid = camp?.videos.find(v => v.id === videoId);
+      if (!vid) return;
+      vid.starred = !vid.starred;
+      saveState(true);
+    }
+
+    function deleteVideoById(videoId) {
+      const camp = getCurrentCampaign();
+      if (!camp) return;
+      camp.videos = camp.videos.filter(v => v.id !== videoId);
+      if (state.activeVideoId === videoId) {
+        state.activeVideoId = camp.videos[0]?.id || null;
+      }
+      saveState(true);
+      showToast("Video listeden silindi.");
+    }
+
+    function playNextVideo() {
+      const camp = getCurrentCampaign();
+      if (!camp || camp.videos.length === 0) return showToast("Listede başka video yok.");
+      const idx = camp.videos.findIndex(v => v.id === state.activeVideoId);
+      const next = camp.videos[idx + 1];
+      if (next) {
+        selectVideo(next.id, true);
+      } else {
+        showToast("Kamp listesindeki son videoya ulaştın.");
+      }
+    }
+
+    function switchTab(tabName) {
+      document.querySelectorAll(".tab-btn").forEach(b => {
+        b.classList.toggle("active", b.dataset.tab === tabName);
+      });
+      document.querySelectorAll(".tab-panel").forEach(p => {
+        p.classList.toggle("active", p.id === `tab-${tabName}`);
+      });
+      renderNoteEditor(getActiveVideo());
+      renderStarredList();
+    }
+
+    function renderNoteEditor(vid) {
+      const label = document.getElementById("noteTargetLabel");
+      const input = document.getElementById("activeVideoNoteInput");
+      const listEl = document.getElementById("allNotesList");
+      const camp = getCurrentCampaign();
+
+      if (vid) {
+        label.textContent = `Not: ${vid.title}`;
+        input.value = vid.note || "";
+        input.disabled = false;
+      } else {
+        label.textContent = "Seçili Video İçin Not Al";
+        input.value = "";
+        input.disabled = true;
+      }
+
+      const notedVideos = (camp?.videos || []).filter(v => v.note && v.note.trim().length > 0);
+      if (notedVideos.length === 0) {
+        listEl.innerHTML = `<div class="help-text">Bu kampta henüz kayıtlı video notu yok.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = notedVideos.map(v => `
+        <div class="note-card">
+          <div class="note-card-head">
+            <span>${escapeHtml(v.title)}</span>
+            <button class="small" onclick="selectVideo('${escapeHtml(v.id)}', false)">Videoya Git</button>
+          </div>
+          <div class="note-card-body">${escapeHtml(v.note)}</div>
+        </div>
+      `).join("");
+    }
+
+    function saveActiveVideoNote() {
+      const vid = getActiveVideo();
+      if (!vid) return showToast("Önce not almak istediğin videoyu seç.");
+      vid.note = document.getElementById("activeVideoNoteInput").value;
+      saveState(true);
+      showToast("Ders notu kaydedildi.");
+    }
+
+    function renderLists() {
+      const camp = getCurrentCampaign();
+      const container = document.getElementById("videoListContainer");
+      const videos = camp?.videos || [];
+
+      if (videos.length === 0) {
+        container.innerHTML = `<div class="help-text">Bu kampta henüz video yok. Yukarıdan oynatma listesi veya video linki ekleyebilirsin.</div>`;
+      } else {
+        container.innerHTML = videos.map((v, index) => {
+          const isActive = v.id === state.activeVideoId;
+          const classes = ["video-item"];
+          if (isActive) classes.push("active");
+          if (v.completed) classes.push("done");
+
+          return `
+            <div class="${classes.join(" ")}">
+              <div class="video-main" onclick="selectVideo('${escapeHtml(v.id)}', true)">
+                <div class="video-index">${v.completed ? "✓" : index + 1}</div>
+                <div style="min-width:0;flex:1;">
+                  <div class="video-title">${escapeHtml(v.title)}</div>
+                  <div class="video-sub">${v.note ? "Not eklendi • " : ""}${v.lastSec ? `Kaldığı yer: ${Math.floor(v.lastSec / 60)}dk` : "Başlamadı"}</div>
+                </div>
+                <span class="badge ${v.completed ? "done" : "todo"}">${v.completed ? "Tamamlandı" : "Bekliyor"}</span>
+              </div>
+              <div class="video-actions">
+                <a class="small" style="display:inline-block;text-decoration:none;border:1px solid var(--border);background:var(--surface-3);border-radius:8px;padding:5px 9px;font-size:12px;font-weight:600;" href="https://www.youtube.com/watch?v=${encodeURIComponent(v.ytId)}" target="_blank" rel="noopener noreferrer">YouTube</a>
+                <button class="small" onclick="toggleVideoStarById('${escapeHtml(v.id)}')">${v.starred ? "★" : "☆"}</button>
+                <button class="small success-btn" onclick="toggleVideoCompleteById('${escapeHtml(v.id)}')">${v.completed ? "Geri Al" : "Bitti"}</button>
+                <button class="small danger-btn" onclick="deleteVideoById('${escapeHtml(v.id)}')">✕</button>
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      renderStarredList();
+    }
+
+    function renderStarredList() {
+      const container = document.getElementById("starredListContainer");
+      const starredItems = [];
+
+      for (const track of Object.keys(SUBJECTS)) {
+        for (const subj of SUBJECTS[track]) {
+          for (const camp of state.campaigns[track]?.[subj] || []) {
+            for (const vid of camp.videos || []) {
+              if (vid.starred) {
+                starredItems.push({ track, subj, camp, vid });
+              }
+            }
+          }
+        }
+      }
+
+      if (starredItems.length === 0) {
+        container.innerHTML = `<div class="help-text">Henüz yıldızladığın video yok. Tekrar etmek istediğin videoları ★ ile işaretleyebilirsin.</div>`;
+        return;
+      }
+
+      container.innerHTML = starredItems.map(({ track, subj, camp, vid }) => `
+        <div class="video-item ${vid.completed ? "done" : ""}">
+          <div class="video-main" onclick="jumpToStarred('${escapeHtml(track)}', '${escapeHtml(subj)}', '${escapeHtml(camp.id)}', '${escapeHtml(vid.id)}')">
+            <div class="video-index">★</div>
+            <div style="min-width:0;flex:1;">
+              <div class="video-title">${escapeHtml(vid.title)}</div>
+              <div class="video-sub">${escapeHtml(track)} • ${escapeHtml(subj)} • ${escapeHtml(camp.name)}</div>
+            </div>
+          </div>
+          <div class="video-actions">
+            <button class="small" onclick="jumpToStarred('${escapeHtml(track)}', '${escapeHtml(subj)}', '${escapeHtml(camp.id)}', '${escapeHtml(vid.id)}')">Aç</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function jumpToStarred(track, subj, campId, vidId) {
+      state.track = track;
+      state.subject = subj;
+      state.activeCampaignId = campId;
+      state.activeVideoId = vidId;
+      populateSelectors();
+      switchTab("curriculum");
+      saveState(false);
+      selectVideo(vidId, true);
+    }
+
+    function renderProgress() {
+      let totalVideos = 0;
+      let doneVideos = 0;
+      let starredVideos = 0;
+
+      for (const track of Object.keys(SUBJECTS)) {
+        for (const subj of SUBJECTS[track]) {
+          for (const camp of state.campaigns[track]?.[subj] || []) {
+            for (const vid of camp.videos || []) {
+              totalVideos++;
+              if (vid.completed) doneVideos++;
+              if (vid.starred) starredVideos++;
+            }
+          }
+        }
+      }
+
+      const overallPct = totalVideos > 0 ? Math.round((doneVideos / totalVideos) * 100) : 0;
+      document.getElementById("overallSummaryText").textContent = `${doneVideos} / ${totalVideos} video tamamlandı`;
+      document.getElementById("statDone").textContent = doneVideos;
+      document.getElementById("statStarred").textContent = starredVideos;
+      document.getElementById("statPercent").textContent = `%${overallPct}`;
+      document.getElementById("overallProgressBar").style.width = `${overallPct}%`;
+
+      const subjCamps = state.campaigns[state.track]?.[state.subject] || [];
+      let subjTotal = 0;
+      let subjDone = 0;
+      for (const c of subjCamps) {
+        for (const v of c.videos || []) {
+          subjTotal++;
+          if (v.completed) subjDone++;
+        }
+      }
+      const subjPct = subjTotal > 0 ? Math.round((subjDone / subjTotal) * 100) : 0;
+      document.getElementById("lessonProgressLabel").textContent =
+        `${state.subject} İlerlemesi: %${subjPct} (${subjDone}/${subjTotal})`;
+      document.getElementById("lessonProgressBar").style.width = `${subjPct}%`;
+    }
+
+    function renderAll() {
+      populateSelectors();
+      renderProgress();
+      renderLists();
+      renderNoteEditor(getActiveVideo());
+      renderPlayerArea(getActiveVideo(), false);
+      updateSyncStatusUI();
+    }
+
+    function openSettingsModal() {
+      document.getElementById("ytApiKeyInput").value = state.ytApiKey || "";
+      document.getElementById("fbUrlInput").value = state.firebaseUrl || "";
+      document.getElementById("fbCodeInput").value = state.syncCode || "";
+      document.getElementById("settingsModal").classList.add("open");
+    }
+
+    function saveSettingsAndSync() {
+      state.ytApiKey = document.getElementById("ytApiKeyInput").value.trim();
+      state.firebaseUrl = document.getElementById("fbUrlInput").value.trim().replace(/\/+$/, "");
+      state.syncCode = document.getElementById("fbCodeInput").value.trim();
+      closeModal("settingsModal");
+      saveState(true);
+      showToast("Ayarlar kaydedildi.");
+    }
+
+    function updateSyncStatusUI() {
+      const dot = document.getElementById("syncDot");
+      const text = document.getElementById("syncStatusText");
+      if (state.firebaseUrl && state.syncCode) {
+        dot.className = "dot ok";
+        text.textContent = "Bulut Aktif";
+      } else {
+        dot.className = "dot";
+        text.textContent = "Yerel Mod";
+      }
+    }
+
+    function getFirebaseEndpoint() {
+      if (!state.firebaseUrl || !state.syncCode) return null;
+      const safeCode = encodeURIComponent(state.syncCode.replace(/[.#$/[\]]/g, "_"));
+      return `${state.firebaseUrl}/yks_kamp_users/${safeCode}.json`;
+    }
+
+    async function pushToFirebase() {
+      const endpoint = getFirebaseEndpoint();
+      if (!endpoint) return;
+      const dot = document.getElementById("syncDot");
+      const text = document.getElementById("syncStatusText");
+      try {
+        dot.className = "dot sync";
+        text.textContent = "Eşitleniyor...";
+        const payload = {
+          updatedAt: Date.now(),
+          track: state.track,
+          subject: state.subject,
+          activeCampaignId: state.activeCampaignId,
+          activeVideoId: state.activeVideoId,
+          campaigns: state.campaigns
+        };
+        const res = await fetch(endpoint, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        if (!res.ok) throw new Error("Firebase yazma hatası");
+        dot.className = "dot ok";
+        text.textContent = "Bulut Aktif";
+      } catch {
+        dot.className = "dot";
+        text.textContent = "Yerel Mod";
+      }
+    }
+
+    async function pullFromFirebase() {
+      const endpoint = getFirebaseEndpoint();
+      if (!endpoint) {
+        return showToast("Önce Firebase URL ve Kişisel Senkron Kodu gir.");
+      }
+      try {
+        showToast("Buluttan veriler çekiliyor...");
+        const res = await fetch(endpoint);
+        const data = await res.json();
+        if (!res.ok || !data) {
+          return showToast("Bulutta kayıtlı veri bulunamadı.");
+        }
+        if (data.campaigns) state.campaigns = data.campaigns;
+        if (data.track) state.track = data.track;
+        if (data.subject) state.subject = data.subject;
+        if (data.activeCampaignId) state.activeCampaignId = data.activeCampaignId;
+        if (data.activeVideoId) state.activeVideoId = data.activeVideoId;
+        saveState(false);
+        closeModal("settingsModal");
+        showToast("Buluttaki ilerleme ve notlar eşitlendi.");
+      } catch {
+        showToast("Buluttan veri çekilemedi.");
+      }
+    }
+
+    function exportData() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `yks-kamp-yedek-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("Yedek JSON dosyası indirildi.");
+    }
+
+    function importData(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result));
+          if (!parsed.campaigns) throw new Error("Geçersiz yedek formatı");
+          state = { ...createDefaultState(), ...parsed };
+          applyTheme();
+          saveState(true);
+          showToast("Yedek başarıyla geri yüklendi.");
+        } catch {
+          showToast("JSON dosyası okunamadı.");
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = "";
+    }
+
+    window.onYouTubeIframeAPIReady = function () {
+      ytApiReady = true;
+      const active = getActiveVideo();
+      if (active) {
+        renderPlayerArea(active, false);
+      }
+    };
+
+    (function initYouTubeScript() {
+      const tag = document.createElement("script");
+      tag.src = "https://www.youtube.com/iframe_api";
+      document.head.appendChild(tag);
+    })();
+
+    if (window.location.protocol === "file:") {
+      document.getElementById("fileProtocolBanner").classList.add("show");
+    }
+
+    applyTheme();
+    renderAll();
+  </script>
+</body>
+</html>
