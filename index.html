@@ -155,7 +155,13 @@
       border: 1.5px solid rgba(236, 72, 153, 0.45);
       box-shadow: 0 4px 14px rgba(168, 85, 247, 0.28);
       flex-shrink: 0;
-      background: #0c1021;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      display: grid;
+      place-items: center;
+      color: #fff;
+      font-weight: 800;
+      font-size: 13px;
+      position: relative;
     }
 
     .brand-badge img {
@@ -163,6 +169,12 @@
       height: 100%;
       object-fit: cover;
       display: block;
+      position: relative;
+      z-index: 1;
+    }
+
+    .brand-badge.fallback img {
+      display: none;
     }
 
     .brand h1 {
@@ -670,8 +682,9 @@
 <body>
   <header class="topbar">
     <div class="brand">
-      <div class="brand-badge">
-        <img id="appLogoImg" src="1796932794862.png" alt="YKS Kamp Logosu" />
+      <div class="brand-badge" id="brandBadge">
+        <img id="appLogoImg" src="1796932794862.png" alt="YKS Kamp Logosu" onerror="document.getElementById('brandBadge').classList.add('fallback')" />
+        <span>YKS</span>
       </div>
       <div>
         <h1>YKS Kamp & Video Takip</h1>
