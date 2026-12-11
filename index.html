@@ -111,6 +111,21 @@
       border-radius: 8px;
     }
 
+    button.hold-2x-btn {
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
+      background: var(--warn-soft);
+      border-color: rgba(245, 158, 11, 0.4);
+      color: var(--warn);
+    }
+
+    button.hold-2x-btn.holding {
+      background: var(--warn);
+      color: #0c1021;
+      transform: scale(0.97);
+    }
+
     input, select, textarea {
       width: 100%;
       background: var(--bg);
@@ -307,7 +322,6 @@
       gap: 16px;
     }
 
-    /* HER MENÜ ÖĞESİ İÇİN TAM BAĞIMSIZ SAYFA GÖRÜNÜMÜ */
     .page-view {
       display: none !important;
       flex-direction: column;
@@ -510,6 +524,31 @@
       border: 0;
     }
 
+    .speed-overlay-pill {
+      position: absolute;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 15;
+      background: rgba(12, 16, 33, 0.86);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      display: none;
+      align-items: center;
+      gap: 6px;
+      pointer-events: none;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+    }
+
+    .speed-overlay-pill.show {
+      display: inline-flex;
+    }
+
     .player-empty {
       position: absolute;
       inset: 0;
@@ -548,7 +587,17 @@
     .control-btns {
       display: flex;
       flex-wrap: wrap;
+      align-items: center;
       gap: 8px;
+    }
+
+    .speed-select {
+      width: auto;
+      padding: 5px 8px;
+      font-size: 12px;
+      font-weight: 600;
+      border-radius: 8px;
+      background: var(--surface-3);
     }
 
     .curriculum-toolbar {
@@ -983,6 +1032,7 @@
       <section class="page-view" id="view-player">
         <div class="stage-card">
           <div class="player-wrapper">
+            <div class="speed-overlay-pill" id="speedOverlayPill">2x Hızında Oynatılıyor »</div>
             <div id="yt-player"></div>
             <div class="player-empty" id="playerEmptyState">
               <div style="font-size:16px;font-weight:700;color:var(--text)">Henüz seçili bir video yok</div>
@@ -995,9 +1045,22 @@
           <div class="player-controls-bar">
             <div>
               <div class="now-playing-title" id="activeVideoTitle">Video Seçilmedi</div>
-              <div class="now-playing-meta" id="activeVideoMeta">Video bittiğinde otomatik "Tamamlandı" işaretlenir</div>
+              <div class="now-playing-meta" id="activeVideoMeta">Video bittiğinde otomatik "Tamamlandı" işaretlenir • Boşluk (Space) veya butonla basılı tutunca 2x hız</div>
             </div>
             <div class="control-btns">
+              <button
+                type="button"
+                class="small hold-2x-btn"
+                id="btnHold2x"
+                title="Basılı tutunca 2x hızında oynatır (Klavyede Boşluk tuşuna da basılı tutabilirsin)"
+              >⚡ 2x (Basılı Tut)</button>
+              <select id="playbackRateSelect" class="speed-select" onchange="setBasePlaybackRate(this.value)" title="Sabit Oynatma Hızı">
+                <option value="1">1x</option>
+                <option value="1.25">1.25x</option>
+                <option value="1.5">1.5x</option>
+                <option value="1.75">1.75x</option>
+                <option value="2">2x</option>
+              </select>
               <button class="small" id="btnWatchYoutube" onclick="openActiveOnYouTube()" disabled>YouTube'da Aç</button>
               <button class="small" id="btnStarActive" onclick="toggleStarActive()">★ Yıldızla</button>
               <button class="small success-btn" id="btnCompleteActive" onclick="toggleCompleteActive()">✓ Tamamlandı Yap</button>
@@ -1212,8 +1275,71 @@
     let currentView = "home";
     let timerSeconds = 0;
     let timerInterval = null;
+    let basePlaybackRate = 1;
+    let isHolding2x = false;
+
+    function startHold2x() {
+      if (isHolding2x) return;
+      isHolding2x = true;
+      const btn = document.getElementById("btnHold2x");
+      const pill = document.getElementById("speedOverlayPill");
+      if (btn) btn.classList.add("holding");
+      if (pill) pill.classList.add("show");
+      if (ytPlayer && typeof ytPlayer.setPlaybackRate === "function") {
+        ytPlayer.setPlaybackRate(2);
+      }
+    }
+
+    function stopHold2x() {
+      if (!isHolding2x) return;
+      isHolding2x = false;
+      const btn = document.getElementById("btnHold2x");
+      const pill = document.getElementById("speedOverlayPill");
+      if (btn) btn.classList.remove("holding");
+      if (pill) pill.classList.remove("show");
+      if (ytPlayer && typeof ytPlayer.setPlaybackRate === "function") {
+        ytPlayer.setPlaybackRate(basePlaybackRate);
+      }
+    }
+
+    function setBasePlaybackRate(rateVal) {
+      const parsed = parseFloat(rateVal);
+      basePlaybackRate = Number.isFinite(parsed) ? parsed : 1;
+      if (!isHolding2x && ytPlayer && typeof ytPlayer.setPlaybackRate === "function") {
+        ytPlayer.setPlaybackRate(basePlaybackRate);
+      }
+    }
+
+    (function setupHold2xControls() {
+      const holdBtn = document.getElementById("btnHold2x");
+      if (holdBtn) {
+        holdBtn.addEventListener("pointerdown", (e) => {
+          e.preventDefault();
+          startHold2x();
+        });
+        holdBtn.addEventListener("pointerup", stopHold2x);
+        holdBtn.addEventListener("pointerleave", stopHold2x);
+        holdBtn.addEventListener("pointercancel", stopHold2x);
+      }
+
+      window.addEventListener("pointerup", stopHold2x);
+      window.addEventListener("blur", stopHold2x);
+
+      window.addEventListener("keydown", (e) => {
+        if (e.code !== "Space" || currentView !== "player") return;
+        const tag = (e.target && e.target.tagName) || "";
+        if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+        e.preventDefault();
+        if (!e.repeat) startHold2x();
+      });
+
+      window.addEventListener("keyup", (e) => {
+        if (e.code === "Space") stopHold2x();
+      });
+    })();
 
     function showView(viewName) {
+      stopHold2x();
       currentView = viewName;
       document.querySelectorAll(".nav-item").forEach(btn => {
         btn.classList.toggle("active", btn.dataset.view === viewName);
@@ -1738,7 +1864,7 @@
       if (!vid) {
         emptyEl.style.display = "flex";
         titleEl.textContent = "Video Seçilmedi";
-        metaEl.textContent = 'Video bittiğinde otomatik "Tamamlandı" işaretlenir';
+        metaEl.textContent = 'Video bittiğinde otomatik "Tamamlandı" işaretlenir • Boşluk (Space) veya butonla basılı tutunca 2x hız';
         btnYt.disabled = true;
         return;
       }
@@ -1788,6 +1914,7 @@
                   "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                 );
               }
+              e.target.setPlaybackRate(isHolding2x ? 2 : basePlaybackRate);
               if (autoPlay) {
                 e.target.playVideo();
               }
@@ -1801,6 +1928,7 @@
         } else {
           ytPlayer.cueVideoById({ videoId: ytId, startSeconds: Math.floor(startSec || 0) });
         }
+        ytPlayer.setPlaybackRate(isHolding2x ? 2 : basePlaybackRate);
       }
     }
 
@@ -1809,6 +1937,9 @@
       if (!window.YT) return;
 
       if (event.data === YT.PlayerState.PLAYING) {
+        if (ytPlayer && typeof ytPlayer.setPlaybackRate === "function") {
+          ytPlayer.setPlaybackRate(isHolding2x ? 2 : basePlaybackRate);
+        }
         progressSaveTimer = setInterval(() => {
           const vid = getActiveVideo();
           if (vid && ytPlayer && typeof ytPlayer.getCurrentTime === "function") {
@@ -1819,6 +1950,7 @@
       }
 
       if (event.data === YT.PlayerState.ENDED) {
+        stopHold2x();
         const vid = getActiveVideo();
         if (vid && !vid.completed) {
           vid.completed = true;
