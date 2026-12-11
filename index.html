@@ -48,6 +48,10 @@
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
+    html {
+      scroll-behavior: smooth;
+    }
+
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
       background: var(--bg);
@@ -215,13 +219,100 @@
     .dot.ok { background: var(--success); }
     .dot.sync { background: var(--warn); }
 
-    .container {
-      max-width: 1160px;
+    .app-shell {
+      max-width: 1280px;
       margin: 0 auto;
       padding: 18px;
+      display: grid;
+      grid-template-columns: 220px minmax(0, 1fr);
+      gap: 18px;
+      align-items: start;
+    }
+
+    .sidebar {
+      position: sticky;
+      top: 78px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      box-shadow: var(--shadow);
+    }
+
+    .sidebar-title {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 6px 10px 4px;
+    }
+
+    .nav-item {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .nav-item:hover {
+      background: var(--surface-2);
+      color: var(--text);
+      border-color: var(--border);
+    }
+
+    .nav-item.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: rgba(168, 85, 247, 0.35);
+    }
+
+    @media (max-width: 860px) {
+      .app-shell {
+        grid-template-columns: 1fr;
+      }
+
+      .sidebar {
+        position: sticky;
+        top: 66px;
+        z-index: 20;
+        flex-direction: row;
+        overflow-x: auto;
+        padding: 8px;
+        gap: 6px;
+      }
+
+      .sidebar-title {
+        display: none;
+      }
+
+      .nav-item {
+        width: auto;
+        white-space: nowrap;
+        padding: 7px 11px;
+      }
+    }
+
+    .container {
+      min-width: 0;
       display: flex;
       flex-direction: column;
       gap: 16px;
+    }
+
+    .scroll-target {
+      scroll-margin-top: 86px;
     }
 
     .protocol-banner {
@@ -295,15 +386,22 @@
       transition: width 0.3s ease;
     }
 
+    .lessons-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
     .selector-grid {
       display: grid;
       grid-template-columns: 180px 1fr 1fr;
       gap: 12px;
       align-items: end;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 14px;
     }
 
     @media (max-width: 780px) {
@@ -445,15 +543,28 @@
       display: block;
     }
 
+    .curriculum-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
     .add-box {
       background: var(--surface-2);
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 14px;
       margin-bottom: 16px;
-      display: flex;
+      display: none;
       flex-direction: column;
       gap: 10px;
+    }
+
+    .add-box.open {
+      display: flex;
     }
 
     .add-box-head {
@@ -710,124 +821,146 @@
     </div>
   </header>
 
-  <main class="container">
-    <div class="protocol-banner" id="fileProtocolBanner">
-      <div>
-        <strong>Yerel Dosya (file://) Uyarısı:</strong> Dosya doğrudan cihazdan açıldığı için YouTube oynatıcısında <strong>Hata 153</strong> çıkabilir. En sorunsuz oynatma ve cihazlar arası eşitleme için bu dosyayı GitHub Pages / Cloudflare Pages / Netlify gibi bir <code>https://</code> adresine yükleyebilir veya oynatılmayan videolarda <strong>YouTube'da Aç</strong> ile izleyip ilerlemeni buradan işaretlemeye devam edebilirsin.
-      </div>
-      <button class="small" onclick="document.getElementById('fileProtocolBanner').classList.remove('show')">Anladım</button>
-    </div>
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="Bölümler">
+      <div class="sidebar-title">Bölümler</div>
+      <button class="nav-item active" data-nav="home" onclick="navigateTo('home')">🏠 Ana Sayfa</button>
+      <button class="nav-item" data-nav="lessons" onclick="navigateTo('lessons')">📚 Dersler</button>
+      <button class="nav-item" data-nav="player" onclick="navigateTo('player')">🎬 Oynatıcı</button>
+      <button class="nav-item" data-nav="curriculum" onclick="navigateTo('curriculum', 'curriculum')">📋 Müfredat</button>
+      <button class="nav-item" data-nav="notes" onclick="navigateTo('notes', 'notes')">📝 Ders Notlarım</button>
+      <button class="nav-item" data-nav="starred" onclick="navigateTo('starred', 'starred')">★ Yıldızlılar</button>
+    </aside>
 
-    <section class="overview-card">
-      <div class="overview-top">
+    <main class="container">
+      <div class="protocol-banner" id="fileProtocolBanner">
         <div>
-          <strong>Genel YKS Kamp İlerlemesi</strong>
-          <div class="help-text" id="overallSummaryText">0 / 0 video tamamlandı</div>
+          <strong>Yerel Dosya (file://) Uyarısı:</strong> Dosya doğrudan cihazdan açıldığı için YouTube oynatıcısında <strong>Hata 153</strong> çıkabilir. En sorunsuz oynatma ve cihazlar arası eşitleme için bu dosyayı GitHub Pages / Cloudflare Pages / Netlify gibi bir <code>https://</code> adresine yükleyebilir veya oynatılmayan videolarda <strong>YouTube'da Aç</strong> ile izleyip ilerlemeni buradan işaretlemeye devam edebilirsin.
         </div>
-        <div class="stats-row">
-          <div class="stat-chip">Tamamlanan: <strong id="statDone">0</strong></div>
-          <div class="stat-chip">Yıldızlı: <strong id="statStarred">0</strong></div>
-          <div class="stat-chip">Genel Oran: <strong id="statPercent">%0</strong></div>
-        </div>
-      </div>
-      <div class="progress-track">
-        <div class="progress-fill" id="overallProgressBar"></div>
-      </div>
-    </section>
-
-    <section class="selector-grid">
-      <div class="field">
-        <label>Alan</label>
-        <select id="trackSelect" onchange="onTrackChange()">
-          <option value="TYT">TYT Tüm Dersler</option>
-          <option value="AYT_SAYISAL">AYT Sayısal</option>
-        </select>
+        <button class="small" onclick="document.getElementById('fileProtocolBanner').classList.remove('show')">Anladım</button>
       </div>
 
-      <div class="field">
-        <label>Ders</label>
-        <select id="subjectSelect" onchange="onSubjectChange()"></select>
-      </div>
-
-      <div class="field">
-        <label>Kamp / Oynatma Listesi</label>
-        <select id="campaignSelect" onchange="onCampaignChange()"></select>
-      </div>
-    </section>
-
-    <div class="lesson-bar">
-      <span id="lessonProgressLabel">Ders İlerlemesi: %0</span>
-      <div style="flex:1; max-width:280px;" class="progress-track">
-        <div class="progress-fill" id="lessonProgressBar"></div>
-      </div>
-      <button class="small danger-btn" onclick="deleteCurrentCampaign()">Kampı Sil</button>
-    </div>
-
-    <section class="stage-card">
-      <div class="player-wrapper">
-        <div id="yt-player"></div>
-        <div class="player-empty" id="playerEmptyState">
-          <div style="font-size:16px;font-weight:700;color:var(--text)">Henüz seçili bir video yok</div>
-          <div style="max-width:420px;font-size:13px;">
-            Aşağıdaki <strong>Müfredat</strong> sekmesinden kamp oluşturabilir veya YouTube oynatma listesi / video linki ekleyip listeden bir videoya tıklayabilirsin.
+      <section class="overview-card scroll-target" id="section-home">
+        <div class="overview-top">
+          <div>
+            <strong>Genel YKS Kamp İlerlemesi</strong>
+            <div class="help-text" id="overallSummaryText">0 / 0 video tamamlandı</div>
+          </div>
+          <div class="stats-row">
+            <div class="stat-chip">Tamamlanan: <strong id="statDone">0</strong></div>
+            <div class="stat-chip">Yıldızlı: <strong id="statStarred">0</strong></div>
+            <div class="stat-chip">Genel Oran: <strong id="statPercent">%0</strong></div>
           </div>
         </div>
-      </div>
-
-      <div class="player-controls-bar">
-        <div>
-          <div class="now-playing-title" id="activeVideoTitle">Video Seçilmedi</div>
-          <div class="now-playing-meta" id="activeVideoMeta">Video bittiğinde otomatik "Tamamlandı" işaretlenir</div>
+        <div class="progress-track">
+          <div class="progress-fill" id="overallProgressBar"></div>
         </div>
-        <div class="control-btns">
-          <button class="small" id="btnWatchYoutube" onclick="openActiveOnYouTube()" disabled>YouTube'da Aç</button>
-          <button class="small" id="btnStarActive" onclick="toggleStarActive()">★ Yıldızla</button>
-          <button class="small success-btn" id="btnCompleteActive" onclick="toggleCompleteActive()">✓ Tamamlandı Yap</button>
-          <button class="small primary" onclick="playNextVideo()">Sonraki Video →</button>
-        </div>
-      </div>
+      </section>
 
-      <div class="tabs-header">
-        <button class="tab-btn active" data-tab="curriculum" onclick="switchTab('curriculum')">Müfredat</button>
-        <button class="tab-btn" data-tab="notes" onclick="switchTab('notes')">Ders Notlarım</button>
-        <button class="tab-btn" data-tab="starred" onclick="switchTab('starred')">Yıldızlılar</button>
-      </div>
+      <section class="lessons-card scroll-target" id="section-lessons">
+        <div class="selector-grid">
+          <div class="field">
+            <label>Alan</label>
+            <select id="trackSelect" onchange="onTrackChange()">
+              <option value="TYT">TYT Tüm Dersler</option>
+              <option value="AYT_SAYISAL">AYT Sayısal</option>
+            </select>
+          </div>
 
-      <div class="tab-panel active" id="tab-curriculum">
-        <div class="add-box">
-          <div class="add-box-head">
-            <div style="font-size:13px;font-weight:700;">Kamp & Video Ekleme</div>
-            <button class="small primary" onclick="openNewCampaignModal()">+ Yeni Kamp</button>
+          <div class="field">
+            <label>Ders</label>
+            <select id="subjectSelect" onchange="onSubjectChange()"></select>
           </div>
-          <div class="add-row">
-            <input type="text" id="ytUrlInput" placeholder="Playlist URL, video URL veya video ID yapıştır..." />
-            <button class="accent-orange" onclick="addFromYouTubeInput()">Listeyi / Videoyu Çek</button>
-          </div>
-          <div class="help-text">
-            Seçili derse yeni kamp açmak için sağ üstteki <strong>+ Yeni Kamp</strong> butonunu kullanabilir; oynatma listesini başlık ve sırayla çekmek için <strong>API & Bulut</strong> kısmına ücretsiz YouTube Data API v3 anahtarı girebilirsin.
+
+          <div class="field">
+            <label>Kamp / Oynatma Listesi</label>
+            <select id="campaignSelect" onchange="onCampaignChange()"></select>
           </div>
         </div>
 
-        <div class="video-list" id="videoListContainer"></div>
-      </div>
+        <div class="lesson-bar">
+          <span id="lessonProgressLabel">Ders İlerlemesi: %0</span>
+          <div style="flex:1; max-width:280px;" class="progress-track">
+            <div class="progress-fill" id="lessonProgressBar"></div>
+          </div>
+          <button class="small danger-btn" onclick="deleteCurrentCampaign()">Kampı Sil</button>
+        </div>
+      </section>
 
-      <div class="tab-panel" id="tab-notes">
-        <div class="note-box">
-          <div style="font-size:13px;font-weight:700;" id="noteTargetLabel">Seçili Video İçin Not Al</div>
-          <textarea id="activeVideoNoteInput" placeholder="Bu videodaki kritik formülleri, soru tiplerini veya dikkat etmen gereken noktaları yaz..."></textarea>
-          <div style="display:flex;justify-content:flex-end;gap:8px;">
-            <button class="primary" onclick="saveActiveVideoNote()">Notu Kaydet</button>
+      <section class="stage-card scroll-target" id="section-player">
+        <div class="player-wrapper">
+          <div id="yt-player"></div>
+          <div class="player-empty" id="playerEmptyState">
+            <div style="font-size:16px;font-weight:700;color:var(--text)">Henüz seçili bir video yok</div>
+            <div style="max-width:420px;font-size:13px;">
+              Aşağıdaki <strong>Müfredat</strong> sekmesinden <strong>+ Yeni Kamp</strong> butonuna tıklayarak kamp oluşturabilir veya liste/video ekleyebilirsin.
+            </div>
           </div>
         </div>
 
-        <div class="saved-notes-list" id="allNotesList"></div>
-      </div>
+        <div class="player-controls-bar">
+          <div>
+            <div class="now-playing-title" id="activeVideoTitle">Video Seçilmedi</div>
+            <div class="now-playing-meta" id="activeVideoMeta">Video bittiğinde otomatik "Tamamlandı" işaretlenir</div>
+          </div>
+          <div class="control-btns">
+            <button class="small" id="btnWatchYoutube" onclick="openActiveOnYouTube()" disabled>YouTube'da Aç</button>
+            <button class="small" id="btnStarActive" onclick="toggleStarActive()">★ Yıldızla</button>
+            <button class="small success-btn" id="btnCompleteActive" onclick="toggleCompleteActive()">✓ Tamamlandı Yap</button>
+            <button class="small primary" onclick="playNextVideo()">Sonraki Video →</button>
+          </div>
+        </div>
 
-      <div class="tab-panel" id="tab-starred">
-        <div class="video-list" id="starredListContainer"></div>
-      </div>
-    </section>
-  </main>
+        <div class="tabs-header" id="section-details">
+          <button class="tab-btn active" data-tab="curriculum" onclick="switchTab('curriculum')">Müfredat</button>
+          <button class="tab-btn" data-tab="notes" onclick="switchTab('notes')">Ders Notlarım</button>
+          <button class="tab-btn" data-tab="starred" onclick="switchTab('starred')">Yıldızlılar</button>
+        </div>
+
+        <div class="tab-panel active" id="tab-curriculum">
+          <div class="curriculum-toolbar">
+            <div style="font-size:13px;font-weight:700;color:var(--muted);">Kamp & Video Yönetimi</div>
+            <button class="small primary" id="toggleAddPanelBtn" onclick="toggleAddPanel()">+ Yeni Kamp</button>
+          </div>
+
+          <div class="add-box" id="addPanelBox">
+            <div class="add-box-head">
+              <div style="font-size:13px;font-weight:700;">Kamp & Video Ekleme</div>
+              <div style="display:flex;gap:6px;">
+                <button class="small primary" onclick="openNewCampaignModal()">Kamp Oluştur</button>
+                <button class="small" onclick="setAddPanelOpen(false)">Kapat</button>
+              </div>
+            </div>
+            <div class="add-row">
+              <input type="text" id="ytUrlInput" placeholder="Playlist URL, video URL veya video ID yapıştır..." />
+              <button class="accent-orange" onclick="addFromYouTubeInput()">Listeyi / Videoyu Çek</button>
+            </div>
+            <div class="help-text">
+              Yeni kamp açmak için <strong>Kamp Oluştur</strong> butonuna basabilir; oynatma listesini başlık ve sırayla çekmek için <strong>API & Bulut</strong> kısmına ücretsiz YouTube Data API v3 anahtarı girebilirsin.
+            </div>
+          </div>
+
+          <div class="video-list" id="videoListContainer"></div>
+        </div>
+
+        <div class="tab-panel" id="tab-notes">
+          <div class="note-box">
+            <div style="font-size:13px;font-weight:700;" id="noteTargetLabel">Seçili Video İçin Not Al</div>
+            <textarea id="activeVideoNoteInput" placeholder="Bu videodaki kritik formülleri, soru tiplerini veya dikkat etmen gereken noktaları yaz..."></textarea>
+            <div style="display:flex;justify-content:flex-end;gap:8px;">
+              <button class="primary" onclick="saveActiveVideoNote()">Notu Kaydet</button>
+            </div>
+          </div>
+
+          <div class="saved-notes-list" id="allNotesList"></div>
+        </div>
+
+        <div class="tab-panel" id="tab-starred">
+          <div class="video-list" id="starredListContainer"></div>
+        </div>
+      </section>
+    </main>
+  </div>
 
   <div class="modal-backdrop" id="campaignModal">
     <div class="modal">
@@ -933,6 +1066,48 @@
     let ytPlayer = null;
     let ytApiReady = false;
     let progressSaveTimer = null;
+    let addPanelOpen = false;
+    let currentNav = "home";
+
+    function setActiveNav(navKey) {
+      currentNav = navKey;
+      document.querySelectorAll(".nav-item").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.nav === navKey);
+      });
+    }
+
+    function navigateTo(navKey, tabName = null) {
+      setActiveNav(navKey);
+      if (tabName) {
+        switchTab(tabName);
+      }
+
+      const targetMap = {
+        home: "section-home",
+        lessons: "section-lessons",
+        player: "section-player",
+        curriculum: "section-details",
+        notes: "section-details",
+        starred: "section-details"
+      };
+
+      const el = document.getElementById(targetMap[navKey] || "section-home");
+      if (el) {
+        el.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    }
+
+    function setAddPanelOpen(isOpen) {
+      addPanelOpen = Boolean(isOpen);
+      const box = document.getElementById("addPanelBox");
+      const btn = document.getElementById("toggleAddPanelBtn");
+      if (box) box.classList.toggle("open", addPanelOpen);
+      if (btn) btn.textContent = addPanelOpen ? "✕ Ekleme Panelini Kapat" : "+ Yeni Kamp";
+    }
+
+    function toggleAddPanel() {
+      setAddPanelOpen(!addPanelOpen);
+    }
 
     function loadState() {
       const def = createDefaultState();
@@ -1141,6 +1316,7 @@
         }
         await fetchPlaylistItems(parsed.playlistId, camp);
         input.value = "";
+        setAddPanelOpen(false);
         return;
       }
 
@@ -1172,6 +1348,7 @@
           state.activeVideoId = camp.videos[camp.videos.length - 1].id;
         }
         input.value = "";
+        setAddPanelOpen(false);
         saveState(true);
         showToast("Video kampa eklendi.");
       }
@@ -1414,6 +1591,9 @@
       document.querySelectorAll(".tab-panel").forEach(p => {
         p.classList.toggle("active", p.id === `tab-${tabName}`);
       });
+      if (tabName === "curriculum" || tabName === "notes" || tabName === "starred") {
+        setActiveNav(tabName);
+      }
       renderNoteEditor(getActiveVideo());
       renderStarredList();
     }
@@ -1465,7 +1645,7 @@
       const videos = camp?.videos || [];
 
       if (videos.length === 0) {
-        container.innerHTML = `<div class="help-text">Bu kampta henüz video yok. Yukarıdan oynatma listesi veya video linki ekleyebilirsin.</div>`;
+        container.innerHTML = `<div class="help-text">Bu kampta henüz video yok. <strong>+ Yeni Kamp</strong> butonundan paneli açıp oynatma listesi veya video linki ekleyebilirsin.</div>`;
       } else {
         container.innerHTML = videos.map((v, index) => {
           const isActive = v.id === state.activeVideoId;
