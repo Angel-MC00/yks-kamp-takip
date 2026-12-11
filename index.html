@@ -253,13 +253,13 @@
       background: transparent;
       border: 1px solid transparent;
       border-radius: 10px;
-      padding: 9px 12px;
-      font-size: 13px;
+      padding: 10px 12px;
+      font-size: 13.5px;
       font-weight: 600;
       color: var(--muted);
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 9px;
     }
 
     .nav-item:hover {
@@ -271,7 +271,7 @@
     .nav-item.active {
       background: var(--accent-soft);
       color: var(--accent);
-      border-color: rgba(168, 85, 247, 0.35);
+      border-color: rgba(168, 85, 247, 0.4);
     }
 
     @media (max-width: 860px) {
@@ -307,14 +307,15 @@
       gap: 16px;
     }
 
+    /* HER MENÜ ÖĞESİ İÇİN TAM BAĞIMSIZ SAYFA GÖRÜNÜMÜ */
     .page-view {
-      display: none;
+      display: none !important;
       flex-direction: column;
       gap: 16px;
     }
 
     .page-view.active {
-      display: flex;
+      display: flex !important;
     }
 
     .protocol-banner {
@@ -556,7 +557,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      margin-bottom: 14px;
+      margin-bottom: 6px;
     }
 
     .add-box {
@@ -564,7 +565,7 @@
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 14px;
-      margin-bottom: 16px;
+      margin-bottom: 8px;
       display: none;
       flex-direction: column;
       gap: 10px;
@@ -703,7 +704,7 @@
     }
 
     .saved-notes-list {
-      margin-top: 14px;
+      margin-top: 8px;
       display: flex;
       flex-direction: column;
       gap: 10px;
@@ -862,14 +863,14 @@
   <div class="app-shell">
     <aside class="sidebar" aria-label="Menü">
       <div class="sidebar-title">Menü</div>
-      <button class="nav-item active" data-view="home" onclick="showView('home')">🏠 Anasayfa</button>
-      <button class="nav-item" data-view="lessons" onclick="showView('lessons')">📚 Dersler</button>
-      <button class="nav-item" data-view="player" onclick="showView('player')">🎬 Oynatıcı</button>
-      <button class="nav-item" data-view="curriculum" onclick="showView('curriculum')">📋 Müfredat</button>
-      <button class="nav-item" data-view="practice" onclick="showView('practice')">✍️ Soru & Deneme</button>
-      <button class="nav-item" data-view="stats" onclick="showView('stats')">📈 İstatistikler</button>
-      <button class="nav-item" data-view="notes" onclick="showView('notes')">📝 Ders Notlarım</button>
-      <button class="nav-item" data-view="starred" onclick="showView('starred')">★ Yıldızlılar</button>
+      <button type="button" class="nav-item active" data-view="home" onclick="showView('home')">🏠 Anasayfa</button>
+      <button type="button" class="nav-item" data-view="lessons" onclick="showView('lessons')">📚 Dersler</button>
+      <button type="button" class="nav-item" data-view="player" onclick="showView('player')">🎬 Oynatıcı</button>
+      <button type="button" class="nav-item" data-view="curriculum" onclick="showView('curriculum')">📋 Müfredat</button>
+      <button type="button" class="nav-item" data-view="practice" onclick="showView('practice')">✍️ Soru & Deneme</button>
+      <button type="button" class="nav-item" data-view="stats" onclick="showView('stats')">📈 İstatistikler</button>
+      <button type="button" class="nav-item" data-view="notes" onclick="showView('notes')">📝 Ders Notlarım</button>
+      <button type="button" class="nav-item" data-view="starred" onclick="showView('starred')">★ Yıldızlılar</button>
     </aside>
 
     <main class="container">
@@ -880,11 +881,11 @@
         <button class="small" onclick="document.getElementById('fileProtocolBanner').classList.remove('show')">Anladım</button>
       </div>
 
-      <!-- ANASAYFA GÖRÜNÜMÜ -->
+      <!-- 1. ANASAYFA -->
       <section class="page-view active" id="view-home">
         <div class="hero-banner">
           <div>
-            <div class="hero-title" id="heroGreeting">Cordyshade'in Mekanı • YKS Çalışma Paneli</div>
+            <div class="hero-title">Cordyshade'in Mekanı • YKS Çalışma Paneli</div>
             <div class="help-text" id="overallSummaryText">0 / 0 video tamamlandı</div>
             <div style="margin-top:10px;" class="progress-track">
               <div class="progress-fill" id="overallProgressBar"></div>
@@ -934,7 +935,7 @@
         </div>
       </section>
 
-      <!-- DERSLER GÖRÜNÜMÜ -->
+      <!-- 2. DERSLER -->
       <section class="page-view" id="view-lessons">
         <div class="card">
           <div class="overview-top">
@@ -978,7 +979,7 @@
         </div>
       </section>
 
-      <!-- OYNATICI GÖRÜNÜMÜ -->
+      <!-- 3. OYNATICI -->
       <section class="page-view" id="view-player">
         <div class="stage-card">
           <div class="player-wrapper">
@@ -1006,7 +1007,7 @@
         </div>
       </section>
 
-      <!-- MÜFREDAT GÖRÜNÜMÜ -->
+      <!-- 4. MÜFREDAT -->
       <section class="page-view" id="view-curriculum">
         <div class="card">
           <div class="curriculum-toolbar">
@@ -1038,7 +1039,7 @@
         </div>
       </section>
 
-      <!-- SORU & DENEME GÖRÜNÜMÜ -->
+      <!-- 5. SORU & DENEME -->
       <section class="page-view" id="view-practice">
         <div class="card">
           <strong>Deneme / Soru Kaydı Ekle</strong>
@@ -1067,7 +1068,7 @@
         </div>
       </section>
 
-      <!-- İSTATİSTİKLER GÖRÜNÜMÜ -->
+      <!-- 6. İSTATİSTİKLER -->
       <section class="page-view" id="view-stats">
         <div class="card">
           <strong>Ders Bazlı Video Tamamlanma Oranları</strong>
@@ -1075,7 +1076,7 @@
         </div>
       </section>
 
-      <!-- DERS NOTLARIM GÖRÜNÜMÜ -->
+      <!-- 7. DERS NOTLARIM -->
       <section class="page-view" id="view-notes">
         <div class="card">
           <div class="note-box">
@@ -1090,7 +1091,7 @@
         </div>
       </section>
 
-      <!-- YILDIZLILAR GÖRÜNÜMÜ -->
+      <!-- 8. YILDIZLILAR -->
       <section class="page-view" id="view-starred">
         <div class="card">
           <strong>Yıldızladığın Tekrar Videoları</strong>
