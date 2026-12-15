@@ -569,9 +569,26 @@
       display: inline-flex;
     }
 
+    .hold-overlay {
+      position: absolute;
+      top: 44px;
+      left: 0;
+      right: 0;
+      bottom: 52px;
+      z-index: 5;
+      background: transparent;
+      cursor: pointer;
+      touch-action: pan-y;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
     .player-empty {
       position: absolute;
       inset: 0;
+      z-index: 6;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -1053,6 +1070,11 @@
                 <input id="mtDate" type="date" />
                 <button class="small success-btn" onclick="addManualTime()">Süre Ekle</button>
               </div>
+              <div style="margin-top:14px;text-align:left">
+                <strong style="font-size:13px">Kayıtlı Süreler</strong>
+                <div class="help-text">Yanlış eklenen veya kaydedilen süreyi ✕ ile silebilirsin (toplam süre de güncellenir).</div>
+                <div id="sessionList" style="margin-top:8px;max-height:260px;overflow-y:auto;display:flex;flex-direction:column;gap:6px"></div>
+              </div>
             </div>
           </div>
         </div>
@@ -1135,12 +1157,13 @@
                 Soldan <strong>Müfredat</strong> bölümüne geçip kamp oluşturabilir veya listeden bir videoya tıklayabilirsin.
               </div>
             </div>
+            <div class="hold-overlay" id="holdOverlay" title="Basılı tut: 2x hız • Dokun: oynat/duraklat"></div>
           </div>
 
           <div class="player-controls-bar">
             <div>
               <div class="now-playing-title" id="activeVideoTitle">Video Seçilmedi</div>
-              <div class="now-playing-meta" id="activeVideoMeta">Video bittiğinde otomatik "Tamamlandı" işaretlenir • Boşluk (Space) veya butonla basılı tutunca 2x hız</div>
+              <div class="now-playing-meta" id="activeVideoMeta">Video bittiğinde otomatik "Tamamlandı" işaretlenir • Videoya, Boşluk (Space) tuşuna veya butona basılı tutunca 2x hız</div>
             </div>
             <div class="control-btns">
               <button
@@ -1496,6 +1519,54 @@
         holdBtn.addEventListener("pointerup", stopHold2x);
         holdBtn.addEventListener("pointerleave", stopHold2x);
         holdBtn.addEventListener("pointercancel", stopHold2x);
+      }
+
+      // Videonun üzerine basılı tutunca 2x (YouTube davranışı)
+      const overlay = document.getElementById("holdOverlay");
+      if (overlay) {
+        let pressTimer = null;
+        let heldByOverlay = false;
+
+        const cancelPress = () => {
+          clearTimeout(pressTimer);
+          pressTimer = null;
+          if (heldByOverlay) {
+            heldByOverlay = false;
+            stopHold2x();
+          }
+        };
+
+        overlay.addEventListener("contextmenu", (e) => e.preventDefault());
+
+        overlay.addEventListener("pointerdown", (e) => {
+          if (e.pointerType === "mouse" && e.button !== 0) return;
+          heldByOverlay = false;
+          clearTimeout(pressTimer);
+          pressTimer = setTimeout(() => {
+            pressTimer = null;
+            heldByOverlay = true;
+            startHold2x();
+          }, 300);
+        });
+
+        overlay.addEventListener("pointerup", () => {
+          if (heldByOverlay) {
+            cancelPress();
+            return;
+          }
+          if (pressTimer === null) return;
+          // Kısa dokunuş: oynat / duraklat
+          clearTimeout(pressTimer);
+          pressTimer = null;
+          if (ytPlayer && typeof ytPlayer.getPlayerState === "function" && window.YT) {
+            const st = ytPlayer.getPlayerState();
+            if (st === YT.PlayerState.PLAYING) ytPlayer.pauseVideo();
+            else ytPlayer.playVideo();
+          }
+        });
+
+        overlay.addEventListener("pointerleave", cancelPress);
+        overlay.addEventListener("pointercancel", cancelPress);
       }
 
       window.addEventListener("pointerup", stopHold2x);
@@ -2040,7 +2111,7 @@
       if (!vid) {
         emptyEl.style.display = "flex";
         titleEl.textContent = "Video Seçilmedi";
-        metaEl.textContent = 'Video bittiğinde otomatik "Tamamlandı" işaretlenir • Boşluk (Space) veya butonla basılı tutunca 2x hız';
+        metaEl.textContent = 'Video bittiğinde otomatik "Tamamlandı" işaretlenir • Videoya, Boşluk (Space) tuşuna veya butona basılı tutunca 2x hız';
         btnYt.disabled = true;
         return;
       }
@@ -2764,8 +2835,35 @@
       addActivity(`${subj} için ${m} dk süre eklendi.`);
       $('mtMin').value = ''; saveState(true); showToast('Süre eklendi.');
     }
+    function renderSessionList() {
+      const box = $('sessionList'); if (!box) return;
+      const rows = (state.sessions || []).map((x, i) => ({ x, i })).sort((a, b) => b.x.ts - a.x.ts).slice(0, 50);
+      box.innerHTML = rows.length ? rows.map(({ x, i }) => {
+        const d = new Date(x.ts).toLocaleDateString('tr-TR', { day: '2-digit', month: '2-digit', year: 'numeric' });
+        return `<div class="video-item" style="padding:8px 12px;gap:8px"><div class="video-title" style="font-size:12.5px">${escapeHtml(x.subj || 'Genel')} • ${hm(x.sec)} <span class="help-text">(${d})</span></div><button class="small danger-btn" title="Bu süreyi sil" onclick="deleteSession(${i})">${pendingDel && pendingDel.i === i && pendingDel.ts === x.ts ? '⚠ Emin misin?' : '✕ Sil'}</button></div>`;
+      }).join('') : '<div class="help-text">Henüz kayıtlı süre yok.</div>';
+    }
+    let pendingDel = null, pendingDelTimer = null;
+    function deleteSession(i) {
+      const list = state.sessions || [], x = list[i];
+      if (!x) return;
+      // Sayfa içi onay: ilk basış "Emin misin?", 4 sn içinde ikinci basış siler
+      if (!pendingDel || pendingDel.ts !== x.ts || pendingDel.i !== i) {
+        pendingDel = { ts: x.ts, i };
+        clearTimeout(pendingDelTimer);
+        pendingDelTimer = setTimeout(() => { pendingDel = null; renderSessionList(); }, 4000);
+        renderSessionList();
+        return;
+      }
+      clearTimeout(pendingDelTimer); pendingDel = null;
+      list.splice(i, 1);
+      state.studySecondsTotal = Math.max(0, (state.studySecondsTotal || 0) - (x.sec || 0));
+      addActivity(`${x.subj || 'Genel'} için ${Math.round((x.sec || 0) / 60)} dk süre silindi.`);
+      saveState(true); showToast('Süre silindi.');
+    }
     function renderHomeExtras() {
       if (typeof extrasReady === 'undefined' || !extrasReady) return;
+      renderSessionList();
       const t = $('homeTargetSummary'), a = $('recentActivitiesList');
       if (t) t.innerHTML = `<div>Toplam kayıtlı odak süresi: <strong>${hm(state.studySecondsTotal || 0)}</strong></div><div style="margin-top:4px">Bugün: <strong>${hm(secByDay(1)[0].sec)}</strong> • Seri: <strong>${streak()} gün</strong></div>`;
       if (a) {
