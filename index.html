@@ -571,10 +571,14 @@
 
     .hold-overlay {
       position: absolute;
-      top: 44px;
+      /* Ayar: YouTube'un kendi kontrollerine dokunulabilsin diye üst/alt boşluk bırakılır.
+         Kontroller hâlâ kapanıyorsa --hold-bottom değerini artır. */
+      --hold-top: 40px;
+      --hold-bottom: clamp(76px, 22%, 130px);
+      top: var(--hold-top);
       left: 0;
       right: 0;
-      bottom: 52px;
+      bottom: var(--hold-bottom);
       z-index: 5;
       background: transparent;
       cursor: pointer;
